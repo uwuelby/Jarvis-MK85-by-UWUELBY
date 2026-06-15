@@ -8,7 +8,7 @@ Kali Linux integration, browser automation and a holographic-style interface.
 
 Created by **UWUELBY** in 2026.
 
-GitHub: **https://github.com/alibekrustamov2700-beep/Jarvis-MK85**  
+GitHub: **https://github.com/alibekrustamov2700-beep/Jarvis-MK85-by-UWUELBY**  
 Telegram: **@uwuelby**
 
 ## Ownership
@@ -154,8 +154,8 @@ or illegal activity.
 Clone the repository:
 
 ```bash
-git clone https://github.com/alibekrustamov2700-beep/Jarvis-MK85.git
-cd Jarvis-MK85
+git clone https://github.com/alibekrustamov2700-beep/Jarvis-MK85-by-UWUELBY.git
+cd Jarvis-MK85-by-UWUELBY
 ```
 
 Install dependencies:
