@@ -1,25 +1,25 @@
-# Jarvis_MK85 by @uwuelby
+# Jarvis-MK85 by UWUELBY
 
-Personal AI assistant created and owned by **@uwuelby**.
+Personal AI assistant created and owned by **UWUELBY**.
 
-**Jarvis_MK85** is a voice-controlled desktop AI assistant for Windows with
+**Jarvis-MK85** is a voice-controlled desktop AI assistant for Windows with
 real-time conversation, computer control, memory, vision, network monitoring,
 Kali Linux integration, browser automation and a holographic-style interface.
 
-Created by **@uwuelby** in 2026.
+Created by **UWUELBY** in 2026.
 
-GitHub: **https://github.com/alibekrustamov2700-beep/Jarvis_MK85**  
+GitHub: **https://github.com/alibekrustamov2700-beep/Jarvis-MK85**  
 Telegram: **@uwuelby**
 
 ## Ownership
 
-This is **@uwuelby's personal project**.
+This is **UWUELBY's personal project**.
 
 People may use Jarvis for personal, private and non-commercial purposes, but
 they may not sell it, re-upload it as their own project, remove the author name,
 rename it as their own product, or create a paid service/product from it.
 
-Only **@uwuelby** can sell, commercially license or commercially distribute
+Only **UWUELBY** can sell, commercially license or commercially distribute
 Jarvis.
 
 See `LICENSE` for the full terms.
@@ -154,8 +154,8 @@ or illegal activity.
 Clone the repository:
 
 ```bash
-git clone https://github.com/alibekrustamov2700-beep/Jarvis_MK85.git
-cd Jarvis_MK85
+git clone https://github.com/alibekrustamov2700-beep/Jarvis-MK85.git
+cd Jarvis-MK85
 ```
 
 Install dependencies:
@@ -242,7 +242,7 @@ tests/                  Basic tests
 
 ## License
 
-Jarvis_MK85 is released under a custom **Personal Use
+Jarvis-MK85 is released under a custom **Personal Use
 Source-Available Non-Commercial License**.
 
 Allowed:
@@ -257,18 +257,18 @@ Not allowed:
 - selling Jarvis;
 - reselling modified copies;
 - uploading a renamed copy as your own project;
-- removing @uwuelby credits;
+- removing UWUELBY credits;
 - building a paid product, SaaS, API or commercial service from this code;
 - using the Jarvis name/branding/interface identity for a competing product.
 
-Commercial permission can only be granted by **@uwuelby**.
+Commercial permission can only be granted by **UWUELBY**.
 
 Contact: **@uwuelby** on Telegram.
 
 ## Author
 
-**@uwuelby**
+**UWUELBY**
 
 Telegram: **@uwuelby**
 
-Jarvis_MK85 © 2026 @uwuelby. All rights reserved.
+Jarvis-MK85 © 2026 UWUELBY. All rights reserved.

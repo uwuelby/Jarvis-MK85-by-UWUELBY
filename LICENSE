@@ -1,5 +1,5 @@
-JARVIS_MK85 - PERSONAL USE SOURCE-AVAILABLE LICENSE
-Copyright (c) 2026 @uwuelby
+JARVIS-MK85 - PERSONAL USE SOURCE-AVAILABLE LICENSE
+Copyright (c) 2026 UWUELBY
 Telegram: @uwuelby
 
 This project is source-available, not public-domain software and not a
@@ -8,9 +8,9 @@ reserved by the author.
 
 1. Owner
 
-The Jarvis_MK85 project, its code, name, interface style, prompts,
+The Jarvis-MK85 project, its code, name, interface style, prompts,
 configuration patterns, documentation, branding and related materials belong
-to @uwuelby unless a file clearly states otherwise.
+to UWUELBY unless a file clearly states otherwise.
 
 2. What is allowed
 
@@ -24,12 +24,12 @@ You may:
 
 3. What is prohibited
 
-You may not, without written permission from @uwuelby:
+You may not, without written permission from UWUELBY:
 
 - sell, rent, lease, sublicense or commercially distribute this project;
 - publish, upload, mirror or redistribute the source code as your own project;
 - remove author credits, copyright notices or this license;
-- rename Jarvis_MK85 and present it as your own assistant/product;
+- rename Jarvis-MK85 and present it as your own assistant/product;
 - create a paid product, SaaS, API service, bot, automation platform or
   commercial package based on this code;
 - include this project in paid courses, paid bundles, marketplaces or client
@@ -43,11 +43,11 @@ You may not, without written permission from @uwuelby:
 If you are allowed to share a private/internal modification, you must keep this
 license and clearly state:
 
-"Based on Jarvis_MK85 by @uwuelby"
+"Based on Jarvis-MK85 by UWUELBY"
 
 5. Commercial permission
 
-Only @uwuelby may sell, license commercially, host commercially, or grant paid
+Only UWUELBY may sell, license commercially, host commercially, or grant paid
 commercial permissions for this project.
 
 For commercial licensing or special permission, contact:
