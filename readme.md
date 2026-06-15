@@ -1,15 +1,24 @@
 # Jarvis-MK85 by UWUELBY
 
-Personal AI assistant created and owned by **UWUELBY**.
+**Jarvis-MK85** is a personal AI assistant created and owned by **UWUELBY**.
 
-**Jarvis-MK85** is a voice-controlled desktop AI assistant for Windows with
-real-time conversation, computer control, memory, vision, network monitoring,
-Kali Linux integration, browser automation and a holographic-style interface.
+Jarvis-MK85 is a Windows desktop AI assistant with real-time voice
+conversation, microphone listening, computer control, persistent memory,
+camera vision, browser automation, network monitoring, Kali Linux integration,
+security tools and a holographic-style interface.
 
-Created by **UWUELBY** in 2026.
+GitHub: **https://github.com/uwuelby/Jarvis-MK85-by-UWUELBY**  
+Author: **UWUELBY**  
+Telegram: **@uwuelby**  
+Year: **2026**
 
-GitHub: **https://github.com/alibekrustamov2700-beep/Jarvis-MK85-by-UWUELBY**  
-Telegram: **@uwuelby**
+## Search Keywords
+
+Jarvis-MK85, Jarvis AI assistant, UWUELBY Jarvis, voice assistant, desktop AI,
+Gemini Live assistant, Windows AI assistant, Python AI assistant, Jarvis voice
+control, AI automation, computer control assistant, Kali Linux assistant,
+network monitoring assistant, holographic Jarvis UI, personal AI assistant,
+Russian voice assistant, smart home AI, browser automation AI.
 
 ## Ownership
 
@@ -23,6 +32,17 @@ Only **UWUELBY** can sell, commercially license or commercially distribute
 Jarvis.
 
 See `LICENSE` for the full terms.
+
+## Public Repository
+
+The official public repository should be:
+
+```text
+https://github.com/uwuelby/Jarvis-MK85-by-UWUELBY
+```
+
+If you see this project under another GitHub owner, it is not the official
+public link unless UWUELBY says otherwise.
 
 ## What Jarvis Can Do
 
@@ -154,7 +174,7 @@ or illegal activity.
 Clone the repository:
 
 ```bash
-git clone https://github.com/alibekrustamov2700-beep/Jarvis-MK85-by-UWUELBY.git
+git clone https://github.com/uwuelby/Jarvis-MK85-by-UWUELBY.git
 cd Jarvis-MK85-by-UWUELBY
 ```
 
