@@ -1,0 +1,81 @@
+# API ключи и секреты — НИКОГДА не загружать
+api_keys.json
+config/api_keys.json
+config/trusted_devices.json
+config/license.key
+config/.autostart_done
+config/vpn/
+
+# Личные данные
+jarvisparol.txt
+data/faces/*.jpg
+data/snapshots/
+data/jarvis_memory.db
+data/voice_prints/
+data/morning_brief.json
+data/learning.json
+memory/data/
+memory/*.json
+memory/backup/
+memory/*.db
+integration/memory.json
+assets/voices/
+assets/sounds/
+config/face_profile.npy
+memory/*.json.bak
+actions/*_log.jsonl
+learning/models/
+
+# Сгенерированные файлы
+*.mp3
+connection_qr.png
+phone_connect_qr.png
+hand_snapshot.jpg
+*_test.txt
+main_test*.txt
+main_error*.txt
+output_test.txt
+error_test.txt
+hash.txt
+*.patch
+*.mute_patch
+13.15
+subdomains_google.txt
+generated_scripts/
+osint_reports/
+recon_reports/
+forensics_reports/
+network_monitor/known_devices.json
+network_monitor/threats.log
+runtime/
+logs/
+integration/logs/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
+
+# Модели (большие файлы)
+data/speechbrain_models/
+*.pt
+*.pth
+*.onnx

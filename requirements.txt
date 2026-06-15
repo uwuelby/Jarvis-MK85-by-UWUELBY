@@ -1,0 +1,58 @@
+# ===== JARVIS MK85 — UWUELBY © 2026 =====
+
+# Ядро
+google-genai>=1.0.0
+sounddevice>=0.4.6
+numpy>=1.24.0
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+websockets>=12.0
+requests>=2.31.0
+psutil>=5.9.8
+pyttsx3>=2.99
+edge-tts>=6.1.0
+
+# Интерфейс
+pillow>=10.0.0
+pyautogui>=0.9.54
+pystray>=0.24.0
+
+# Зрение
+opencv-python>=4.8.0
+# face-recognition>=1.3.0    # Установить отдельно если нужно
+# ultralytics>=8.0.0          # YOLO (опционально)
+# deepface>=0.0.93            # Эмоции (опционально)
+# pytesseract>=0.3.10         # OCR (опционально)
+
+# Голосовые эмоции
+librosa>=0.10.0
+soundfile>=0.12.0
+
+# Память
+# chromadb>=0.4.0             # Vector DB (опционально)
+sentence-transformers>=2.2.2
+faiss-cpu; platform_system != 'Windows'
+
+# Обучение
+scikit-learn>=1.3.0
+
+# Telegram
+python-telegram-bot>=20.0
+
+# SSH (умный дом)
+paramiko>=3.4.0
+
+# Расписание
+schedule>=1.2.0
+
+# Распределённая сеть
+aiohttp>=3.9.0
+
+# Дополнительно
+paho-mqtt>=1.6.0
+playwright
+qrcode[pil]
+pytest>=7.0
+python-dotenv>=1.0.0
+truststore>=0.9.0          # использует доверенные сертификаты ОС (корп. прокси/AV)
+# stem>=1.8.0              # опционально: только для Tor-сканера (tor_scanner.py)
