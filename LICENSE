@@ -1,29 +1,62 @@
-JARVIS MK85 — UWUELBY CUSTOM LICENSE
+JARVIS MK37 / MK85 - PERSONAL USE SOURCE-AVAILABLE LICENSE
 Copyright (c) 2026 UWUELBY
 Telegram: @uwuelby
 
-Created with vibe coding.
+This project is source-available, not public-domain software and not a
+permissive open-source project. All rights not explicitly granted below are
+reserved by the author.
 
-РАЗРЕШЕНО:
-✅ Личное использование
-✅ Образование и исследования
-✅ Просмотр и изучение кода
-✅ Модификация для личных нужд
+1. Owner
 
-ЗАПРЕЩЕНО:
-❌ Продажа или коммерческое использование
-❌ Распространение под другим названием
-❌ Удаление знаков авторства
-❌ Использование названия "Jarvis MK85" без разрешения
-❌ Создание платных продуктов на основе этого кода
-❌ Использование в SaaS, API-сервисах или коммерческих продуктах
+The Jarvis MK37 / MK85 project, its code, name, interface style, prompts,
+configuration patterns, documentation, branding and related materials belong
+to UWUELBY unless a file clearly states otherwise.
 
-ОБЯЗАТЕЛЬНО:
-→ При форке — указать оригинального автора UWUELBY
-→ Сохранять эту лицензию во всех копиях
-→ Указывать "Based on Jarvis MK85 by UWUELBY"
+2. What is allowed
 
-Коммерческая лицензия: @uwuelby (Telegram)
+You may:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
-THE AUTHOR IS NOT RESPONSIBLE FOR ANY DAMAGE CAUSED BY THIS SOFTWARE.
+- use the project for personal, private and non-commercial purposes;
+- study the code for education and research;
+- modify the project for your own local/private use;
+- run the assistant on your own computer and devices;
+- share feedback, issues, bug reports and improvement ideas with the author.
+
+3. What is prohibited
+
+You may not, without written permission from UWUELBY:
+
+- sell, rent, lease, sublicense or commercially distribute this project;
+- publish, upload, mirror or redistribute the source code as your own project;
+- remove author credits, copyright notices or this license;
+- rename Jarvis MK37 / MK85 and present it as your own assistant/product;
+- create a paid product, SaaS, API service, bot, automation platform or
+  commercial package based on this code;
+- include this project in paid courses, paid bundles, marketplaces or client
+  deliveries;
+- use the Jarvis name, branding, UI identity, prompts or documentation for a
+  competing commercial product;
+- resell modified copies, forks, binaries, installers or hosted instances.
+
+4. Attribution
+
+If you are allowed to share a private/internal modification, you must keep this
+license and clearly state:
+
+"Based on Jarvis MK37 / MK85 by UWUELBY"
+
+5. Commercial permission
+
+Only UWUELBY may sell, license commercially, host commercially, or grant paid
+commercial permissions for this project.
+
+For commercial licensing or special permission, contact:
+
+Telegram: @uwuelby
+
+6. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. THE AUTHOR IS NOT RESPONSIBLE FOR ANY DAMAGE, DATA LOSS, SECURITY
+INCIDENT, MISUSE, LEGAL ISSUE OR OTHER CONSEQUENCE CAUSED BY USING, MODIFYING
+OR RUNNING THIS SOFTWARE.
