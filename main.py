@@ -47,6 +47,51 @@ try:
     from config.config import SYSTEM_PROMPT as CUSTOM_SYSTEM_PROMPT
 except Exception:
     CUSTOM_SYSTEM_PROMPT = None
+
+# --- Vault integration: initialize SecureConfigLoader (VAULT_MAIN_PY_INTEGRATION)
+# This attempts to load secrets from a dedicated SecureConfigLoader implementation
+# (preferred: integrations.vault.SecureConfigLoader). If that module is missing,
+# falls back to a minimal loader that reads environment variables and an optional
+# .vault_secrets.json file at the repository root for development.
+try:
+    from integrations.vault import SecureConfigLoader  # expected external implementation
+except Exception:
+    # Fallback minimal loader — safe, dependency-free development fallback
+    class SecureConfigLoader:
+        def __init__(self, url: str | None = None, token: str | None = None, **kwargs):
+            self.url = url
+            self.token = token
+
+        def load(self, keys: list[str]) -> dict:
+            result = {k: os.environ.get(k) for k in keys}
+            try:
+                # Look for a local .vault_secrets.json file (repo root) as a developer fallback
+                vault_path = Path(__file__).resolve().parent.parent / ".vault_secrets.json"
+                if vault_path.exists():
+                    import json
+                    data = json.loads(vault_path.read_text(encoding="utf-8"))
+                    for k in keys:
+                        if k in data and data[k] is not None:
+                            result[k] = data[k]
+            except Exception:
+                pass
+            return result
+
+# Initialize loader and merge secrets into runtime config/env
+try:
+    _vault_url = os.environ.get("VAULT_ADDR") or os.environ.get("VAULT_URL")
+    _vault_token = os.environ.get("VAULT_TOKEN")
+    _vault_loader = SecureConfigLoader(url=_vault_url, token=_vault_token)
+    _secrets = _vault_loader.load(["OPENAI_API_KEY", "DB_PASSWORD", "SYSTEM_PROMPT"])
+    if _secrets.get("OPENAI_API_KEY"):
+        os.environ.setdefault("OPENAI_API_KEY", _secrets.get("OPENAI_API_KEY"))
+    # Allow Vault to override SYSTEM_PROMPT when no custom prompt is provided in config
+    if _secrets.get("SYSTEM_PROMPT") and (CUSTOM_SYSTEM_PROMPT is None or CUSTOM_SYSTEM_PROMPT.strip() == ""):
+        CUSTOM_SYSTEM_PROMPT = _secrets.get("SYSTEM_PROMPT")
+    print("[VAULT] SecureConfigLoader initialized; secrets merged (masked where appropriate)")
+except Exception as _e:
+    print(f"[VAULT] Vault integration skipped/failed: {_e}")
+# --- end Vault integration
 from memory.memory_manager import (
     load_memory, update_memory, format_memory_for_prompt,
 )

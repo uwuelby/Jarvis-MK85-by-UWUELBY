@@ -3,8 +3,10 @@ JARVIS MK37 - Playwright Automation Engine with Stealth
 """
 
 import asyncio
+from pathlib import Path
 from playwright.async_api import async_playwright, Browser, Page
 from typing import Callable, Optional
+from core.automation.browser_fix import normalize_path, ensure_file_readable, open_local_file_in_playwright
 from ..config import PLAYWRIGHT_HEADLESS
 from ..logger import logger
 
@@ -47,8 +49,15 @@ class PlaywrightEngine:
             return None
     
     async def navigate(self, page: Page, url: str) -> bool:
-        """Navigate to URL"""
+        """Navigate to URL, including local HTML files via a normalized file:/// URI."""
         try:
+            candidate = str(url).strip()
+            if candidate.lower().startswith("file://") or candidate.lower().endswith((".html", ".htm", ".svg", ".xml")):
+                normalized = normalize_path(candidate)
+                if ensure_file_readable(normalized):
+                    open_local_file_in_playwright(page, normalized, retries=2, backoff=0.3, wait_until='domcontentloaded')
+                    logger.system(f"Navigated to local file: {normalized}", "PLAYWRIGHT")
+                    return True
             await page.goto(url, wait_until='networkidle')
             logger.system(f"Navigated to: {url}", "PLAYWRIGHT")
             return True
