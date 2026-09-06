@@ -25,6 +25,41 @@ REFERENCE_WORDS = [
     "he", "she", "it", "they", "him", "her",
 ]
 
+EXPLICIT_KWORK_PATTERNS = [
+    "[kwork_task]",
+    "kwork.ru",
+    "/kwork",
+    " kwork ",
+    "кворк",
+    "кворк.ру",
+    "создай отклик",
+    "создать отклик",
+    "create proposal",
+    "create freelance proposal",
+    "proposal task",
+    "freelance task",
+    "commercial task",
+    "job task",
+    "отклик на заказ",
+    "на бирже",
+    "на фрилансе",
+    "work order",
+]
+
+
+def has_explicit_kwork_trigger(text: str) -> bool:
+    """Kwork/proposal parsing must require an explicit trigger only."""
+    lower = (text or "").strip().lower()
+    if not lower:
+        return False
+    if any(marker in lower for marker in EXPLICIT_KWORK_PATTERNS):
+        return True
+    match = re.search(r"^(?:/)?(?:kwork|кворк)\b", lower)
+    if match:
+        return True
+    match = re.search(r"^(?:сделай|создай|создать|напиши)\s+(?:отклик|proposal|проект|заказ)\b", lower)
+    return bool(match)
+
 
 def detect_intent(text: str, context: list[dict] | None = None) -> dict[str, Any]:
     """A strict intent classifier.
@@ -41,7 +76,7 @@ def detect_intent(text: str, context: list[dict] | None = None) -> dict[str, Any
         return {"intent": "none", "entities": {}, "confidence": 0.0}
 
     # Explicit Kwork / commercial task triggers (must be explicit)
-    if "[kwork_task]" in lower or "kwork.ru" in lower:
+    if has_explicit_kwork_trigger(lower):
         return {"intent": "kwork", "entities": {}, "confidence": 0.95}
 
     # System keywords that should route to the Central Brain by default

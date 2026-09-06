@@ -85,21 +85,22 @@ def ensure_file_readable(path_like: str | Path) -> bool:
         return False
 
 
-def safe_browser_call(func: Callable[[], Any], retries: int = 2, backoff: float = 0.5, exceptions: tuple = (Exception,)) -> Any:
-    """Call func() safely with retries and exponential backoff on exception.
+def safe_browser_call(func: Callable[..., Any], *args: Any, retries: int = 2, backoff: float = 0.5, exceptions: tuple[type[BaseException], ...] = (Exception,), **kwargs: Any) -> Any:
+    """Call func(*args, **kwargs) safely with retries and exponential backoff.
 
-    Returns the result of func() or raises the last exception after retries.
+    Supports both call styles:
+    - safe_browser_call(lambda: page.goto(uri))
+    - safe_browser_call(open_local_file_in_playwright, page, uri)
     """
     attempt = 0
     while True:
         try:
             attempt += 1
-            return func()
+            return func(*args, **kwargs)
         except exceptions as e:
             logger.warning(f"Browser call failed (attempt {attempt}/{retries+1}): {e}")
             if attempt > retries:
                 logger.error("All retries exhausted for browser call. Raising.")
-                # Attach traceback for easier debugging
                 logger.debug(traceback.format_exc())
                 raise
             sleep_time = backoff * (2 ** (attempt - 1))
@@ -181,17 +182,16 @@ def run_self_test() -> dict:
         readable = ensure_file_readable(file_uri)
         results["readable"] = bool(readable)
 
-        # test safe_browser_call with flaky function
+        # test safe_browser_call with a flaky function and arguments
         state = {"calls": 0}
 
-        def flaky():
+        def flaky(value: str):
             state["calls"] += 1
-            # fail first two times, succeed third time
             if state["calls"] < 3:
                 raise RuntimeError("transient error simulated")
-            return "ok"
+            return value
 
-        val = safe_browser_call(flaky, retries=3, backoff=0.01, exceptions=(RuntimeError,))
+        val = safe_browser_call(flaky, "ok", retries=3, backoff=0.01, exceptions=(RuntimeError,))
         results["retry_test"] = {"value": val, "calls": state["calls"]}
 
         return results
