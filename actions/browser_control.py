@@ -31,6 +31,8 @@ from playwright.async_api import (
     TimeoutError as PlaywrightTimeout,
 )
 
+from core.automation.browser_fix import normalize_path, ensure_file_readable, open_local_file_in_playwright
+
 # ── Platform ──────────────────────────────────────────────────────────────────
 _OS = platform.system()   # "Windows" | "Darwin" | "Linux"
 
@@ -41,12 +43,19 @@ def _normalize_url(url: str) -> str:
     Bare words like "instagram" → "https://instagram.com"
     Domains like "instagram.com" → "https://instagram.com"
     Full URLs pass through unchanged.
+
+    If the request is a local HTML file path, convert it to a normalized file:// URI.
     """
     url = url.strip()
     if not url:
         return "about:blank"
     if "://" in url:
-        return url
+        return normalize_path(url) if url.lower().startswith("file://") else url
+
+    candidate = Path(url).expanduser()
+    if candidate.exists() or url.lower().endswith((".html", ".htm", ".svg", ".xml")):
+        return normalize_path(candidate)
+
     # No dot at all → assume .com  (e.g. "instagram" → "instagram.com")
     if "." not in url:
         url = url + ".com"
@@ -575,6 +584,18 @@ class _BrowserSession:
         """
         url      = _normalize_url(url)
         page     = await self._get_page()
+
+        # Local HTML / file pages require a normalized file:// URI and validation.
+        if url.startswith("file://"):
+            try:
+                if not ensure_file_readable(url):
+                    return f"Could not open local file: {url}"
+                open_local_file_in_playwright(page, url, retries=2, backoff=0.3, wait_until="domcontentloaded")
+                return f"Opened local file: {url}"
+            except Exception as e:
+                print(f"[Browser] Local file open failed: {e}")
+                return f"Could not open local file: {url}"
+
         prev_url = page.url
 
         async def _do_goto(p: Page) -> str:

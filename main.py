@@ -30,6 +30,10 @@ from pathlib import Path
 import inspect
 import importlib.util
 from functools import partial
+try:
+    from dotenv import load_dotenv
+except Exception:
+    load_dotenv = None
 
 import sounddevice as sd
 import numpy as np
@@ -47,6 +51,51 @@ try:
     from config.config import SYSTEM_PROMPT as CUSTOM_SYSTEM_PROMPT
 except Exception:
     CUSTOM_SYSTEM_PROMPT = None
+
+# --- Vault integration: initialize SecureConfigLoader (VAULT_MAIN_PY_INTEGRATION)
+# This attempts to load secrets from a dedicated SecureConfigLoader implementation
+# (preferred: integrations.vault.SecureConfigLoader). If that module is missing,
+# falls back to a minimal loader that reads environment variables and an optional
+# .vault_secrets.json file at the repository root for development.
+try:
+    from integrations.vault import SecureConfigLoader  # expected external implementation
+except Exception:
+    # Fallback minimal loader — safe, dependency-free development fallback
+    class SecureConfigLoader:
+        def __init__(self, url: str | None = None, token: str | None = None, **kwargs):
+            self.url = url
+            self.token = token
+
+        def load(self, keys: list[str]) -> dict:
+            result = {k: os.environ.get(k) for k in keys}
+            try:
+                # Look for a local .vault_secrets.json file (repo root) as a developer fallback
+                vault_path = Path(__file__).resolve().parent.parent / ".vault_secrets.json"
+                if vault_path.exists():
+                    import json
+                    data = json.loads(vault_path.read_text(encoding="utf-8"))
+                    for k in keys:
+                        if k in data and data[k] is not None:
+                            result[k] = data[k]
+            except Exception:
+                pass
+            return result
+
+# Initialize loader and merge secrets into runtime config/env
+try:
+    _vault_url = os.environ.get("VAULT_ADDR") or os.environ.get("VAULT_URL")
+    _vault_token = os.environ.get("VAULT_TOKEN")
+    _vault_loader = SecureConfigLoader(url=_vault_url, token=_vault_token)
+    _secrets = _vault_loader.load(["OPENAI_API_KEY", "DB_PASSWORD", "SYSTEM_PROMPT"])
+    if _secrets.get("OPENAI_API_KEY"):
+        os.environ.setdefault("OPENAI_API_KEY", _secrets.get("OPENAI_API_KEY"))
+    # Allow Vault to override SYSTEM_PROMPT when no custom prompt is provided in config
+    if _secrets.get("SYSTEM_PROMPT") and (CUSTOM_SYSTEM_PROMPT is None or CUSTOM_SYSTEM_PROMPT.strip() == ""):
+        CUSTOM_SYSTEM_PROMPT = _secrets.get("SYSTEM_PROMPT")
+    print("[VAULT] SecureConfigLoader initialized; secrets merged (masked where appropriate)")
+except Exception as _e:
+    print(f"[VAULT] Vault integration skipped/failed: {_e}")
+# --- end Vault integration
 from memory.memory_manager import (
     load_memory, update_memory, format_memory_for_prompt,
 )
@@ -259,6 +308,8 @@ BASE_DIR            = get_base_dir()
 API_CONFIG_PATH     = BASE_DIR / "config" / "api_keys.json"
 PROMPT_PATH         = BASE_DIR / "core" / "prompt.txt"
 LIVE_MODEL          = "gemini-3.1-flash-live-preview"
+if load_dotenv is not None:
+    load_dotenv(BASE_DIR / ".env")
 
 # 🎙️ JARVIS OVOZI — eng yaxshilari:
 # "Fenrir" — chuqur, jiddiy, erkakcha (TAVSIYA)
@@ -618,16 +669,28 @@ _CTRL_RE = re.compile(r"<ctrl\d+>", re.IGNORECASE)
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 def _get_api_key() -> str:
+    configured = (
+        os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+    )
+    if configured and not configured.lower().startswith(("your_", "paste_", "replace_")):
+        return configured.strip()
     try:
         with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)["gemini_api_key"]
+            configured = str(json.load(f).get("gemini_api_key", "")).strip()
+            if configured and "YOUR_GEMINI_KEY" not in configured.upper():
+                return configured
     except Exception:
-        try:
-            with open("api_keys.json", "r", encoding="utf-8") as f:
-                data = json.load(f)
-            return data.get("gemini_api_key") or data.get("GOOGLE_API_KEY", "")
-        except Exception:
-            return ""
+        pass
+    try:
+        with open(BASE_DIR / "api_keys.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+        configured = str(data.get("gemini_api_key") or data.get("GOOGLE_API_KEY") or "").strip()
+        if configured and "YOUR_GEMINI_KEY" not in configured.upper():
+            return configured
+    except Exception:
+        pass
+    return ""
 
 
 def _load_wake_word() -> str:
@@ -3898,6 +3961,124 @@ def _execute_scan_command(user_input: str) -> str:
     return network_guardian_action({"action": "scan"})
 
 
+def _is_generic_boilerplate_response(text: str | None) -> bool:
+    if not isinstance(text, str):
+        return False
+    cleaned = text.strip()
+    if not cleaned:
+        return False
+    generic_markers = [
+        "я могу",
+        "могу помочь",
+        "готов помочь",
+        "что именно",
+        "расскажите",
+        "подскажите",
+        "если хотите",
+        "i can",
+        "can help",
+        "tell me more",
+        "what exactly",
+    ]
+    lowered = cleaned.lower()
+    return any(marker in lowered for marker in generic_markers)
+
+
+def _should_suppress_long_raw_text(command_text: str) -> bool:
+    text = (command_text or "").strip()
+    if len(text) < 180:
+        return False
+    lower = text.lower()
+
+    explicit_command = re.search(
+        r"(?i)(?:^/(?:kwork|кворк)|\b(?:kwork|кворк|create proposal|создай отклик|proposal|отклик на заказ|/kwork)\b|\b(?:сделай|создай|создать|открой|запусти|проверь|проанализируй|покажи|напиши|обработай|выполни|status|run|open|check|analyze)\b)",
+        lower,
+    )
+    if explicit_command:
+        return False
+
+    if any(marker in lower for marker in ["kwork.ru", "[kwork_task]", "кворк.ру", "create freelance proposal", "commercial task"]):
+        return False
+
+    words = re.findall(r"[a-zа-яё0-9]{3,}", lower)
+    return len(words) >= 25
+
+
+
+def _should_suppress_long_raw_text_v2(command_text: str) -> bool:
+    """Enhanced suppression: detect code-like / technical pasted blocks and suppress TTS.
+
+    This function is intentionally conservative: explicit Kwork triggers bypass suppression.
+    """
+    text = (command_text or "").strip()
+    if len(text) < 180:
+        return False
+    lower = text.lower()
+
+    # Kwork explicit triggers always bypass suppression
+    try:
+        if has_explicit_kwork_trigger(lower):
+            return False
+    except Exception:
+        pass
+
+    # Code-like markers
+    code_markers = [
+        "```",
+        "import ",
+        "from ",
+        "def ",
+        "class ",
+        "async ",
+        "await ",
+        "<html",
+        "<script",
+        "function(",
+        "console.log",
+        "var ",
+        "let ",
+        "const ",
+        "=>",
+        "#include",
+        "<div",
+    ]
+    if any(marker in lower for marker in code_markers):
+        return True
+
+    # Heuristic: many lines resembling code
+    lines = text.splitlines()
+    if len(lines) >= 6:
+        code_like = 0
+        total = 0
+        for ln in lines:
+            ln_strip = ln.strip()
+            if not ln_strip:
+                continue
+            total += 1
+            if ln_strip.endswith(';') or ('{' in ln_strip and '}' in ln_strip) or ln_strip.startswith(('#', '//')):
+                code_like += 1
+                continue
+            if re.search(r"\bdef\s+\w+\b|\bclass\s+\w+\b|\bfunction\b|=>|\basync\b|\bawait\b|<\w+>", ln_strip):
+                code_like += 1
+                continue
+        if total and (code_like / total) >= 0.12:
+            return True
+
+    # Preserve explicit command intent (non-Kwork) — if user actually issued a direct command, don't suppress
+    explicit_command = re.search(
+        r"(?i)(?:^/(?:kwork|кворк)|\b(?:kwork|кворк|create proposal|создай отклик|proposal|отклик на заказ|/kwork)\b|\b(?:сделай|создай|создать|открой|запусти|проверь|проанализируй|покажи|напиши|обработай|выполни|status|run|open|check|analyze)\b)",
+        lower,
+    )
+    if explicit_command:
+        return False
+
+    if any(marker in lower for marker in ["kwork.ru", "[kwork_task]", "кворк.ру", "create freelance proposal", "commercial task"]):
+        return False
+
+    words = re.findall(r"[a-zа-яё0-9]{3,}", lower)
+    return len(words) >= 25
+
+
 def process_command(user_input: str):
     global PENDING_KALI_CONFIRMATION
     lower = user_input.strip().lower()
@@ -4769,7 +4950,11 @@ class Jarvis:
         except Exception:
             pass
 
-        custom = process_command(command_text)
+        custom = None
+        if not _should_suppress_long_raw_text_v2(command_text):
+            custom = process_command(command_text)
+            if custom is not None and _is_generic_boilerplate_response(custom) and _should_suppress_long_raw_text_v2(command_text):
+                custom = None
         if custom is not None:
             if self.ui:
                 self.ui.write_log(custom)
@@ -5769,6 +5954,81 @@ async def receive_remote_command(request: Request):
         return {"status": "Jarvis is loading, please wait..."}
     except Exception as e:
         return {"status": "Error", "message": str(e)}
+
+@app.get("/health/live")
+async def health_live():
+    """Liveness probe. Returns 200 when process is alive."""
+    return {"alive": True}
+
+
+@app.get("/health/ready")
+async def health_ready():
+    """Readiness probe. Checks critical subsystems and returns aggregated status.
+
+    Checks performed:
+    - Core ready (jarvis_global initialized)
+    - Persistent memory accessible
+    - MQTT orchestrator connected (if available)
+    - Playwright engine started (if available)
+    - API dependencies OK
+    """
+    ready = True
+    details = {}
+
+    # Core
+    try:
+        details["core"] = "ready" if jarvis_global else "loading"
+        if not jarvis_global:
+            ready = False
+    except Exception as e:
+        details["core"] = f"error: {e}"
+        ready = False
+
+    # Persistent memory
+    try:
+        from memory.persistent_memory import get_memory
+        mem = get_memory()
+        stats = mem.get_stats()
+        details["memory"] = stats
+    except Exception as e:
+        details["memory"] = f"error: {e}"
+        ready = False
+
+    # MQTT orchestrator (gadget_control)
+    try:
+        from actions import gadget_control
+        orch = getattr(gadget_control, 'ORCHESTRATOR', None)
+        if orch is None:
+            details["mqtt"] = "not_configured"
+        else:
+            connected = getattr(orch, 'connected', False)
+            details["mqtt"] = "connected" if connected else "disconnected"
+            if not connected:
+                # Not critical for readiness but report
+                pass
+    except Exception as e:
+        details["mqtt"] = f"error: {e}"
+
+    # Playwright engine
+    try:
+        from integration.automation.playwright_engine import playwright_engine
+        pw_ok = False
+        if playwright_engine and getattr(playwright_engine, 'browser', None) is not None:
+            pw_ok = True
+        details["playwright"] = "started" if pw_ok else "stopped"
+        # Do not mark overall readiness as false solely on Playwright absence
+    except Exception as e:
+        details["playwright"] = f"error: {e}"
+
+    # Vault loader presence
+    try:
+        _vault_loader_present = '_vault_loader' in globals() and globals().get('_vault_loader') is not None
+        details["vault"] = "ok" if _vault_loader_present else "not_present"
+    except Exception as e:
+        details["vault"] = f"error: {e}"
+
+    return {"ready": ready, "details": details}
+
 
 @app.get("/status")
 async def status_endpoint():

@@ -1,4 +1,4 @@
-import os, json, time, math, random, threading, platform, locale, socket
+import os, json, time, math, random, re, threading, platform, locale, socket
 import tkinter as tk
 import tkinter.simpledialog as simpledialog
 from collections import deque
@@ -24,20 +24,20 @@ API_FILE   = CONFIG_DIR / "api_keys.json"
 SYSTEM_NAME = "J.A.R.V.I.S MK85"
 MODEL_BADGE = "UWUELBY © 2026"
 
-# Amber holographic HUD theme inspired by the Mark-series Jarvis interface.
+# Deep cyan / steel HUD theme matching the stealth reactor reference.
 COLORS = {
-    "bg_primary":   "#030201",
-    "bg_secondary": "#0b0703",
-    "bg_card":      "#130b04",
-    "accent_blue":  "#ffb13b",
-    "accent_cyan":  "#ffd47a",
-    "accent_red":   "#ff4d21",
-    "accent_green": "#ffcc66",
-    "accent_orange":"#ff8a1f",
-    "text_primary": "#ffe3ae",
-    "text_dim":     "#8c5b25",
-    "border":       "#4a2a0c",
-    "sonar_ring":   "#241203",
+    "bg_primary":   "#020b10",
+    "bg_secondary": "#061b22",
+    "bg_card":      "#0b242d",
+    "accent_blue":  "#00f0ff",
+    "accent_cyan":  "#00d9ff",
+    "accent_red":   "#ff4d7a",
+    "accent_green": "#67ffe8",
+    "accent_orange":"#00a7d6",
+    "text_primary": "#d8fbff",
+    "text_dim":     "#6caebe",
+    "border":       "#0a3f4e",
+    "sonar_ring":   "#061f2a",
 }
 
 C_BG      = COLORS["bg_primary"]
@@ -1410,7 +1410,11 @@ class JarvisUI:
                 "LOCKED": "ЗАБЛОКИРОВАН",
             }
             mode = "ЗВУК ВЫКЛ" if self.muted else mode_map.get(self.status_text, self.status_text)
-            status_color = C_MUTED if self.muted else (C_ACC2 if self._jarvis_state in ["THINKING", "PROCESSING"] else C_GREEN if self._jarvis_state == "LISTENING" else C_PRI)
+            status_color = C_MUTED if self.muted else (
+                C_ACC2 if self._jarvis_state in ["THINKING", "PROCESSING"]
+                else C_GREEN if self._jarvis_state == "LISTENING"
+                else "#00a8d6"
+            )
             self.status_summary.configure(text=f"Статус: {mode}", fg=status_color)
 
     def _on_global_keypress(self, event):
@@ -1625,9 +1629,9 @@ class JarvisUI:
         c.create_line(cx - r * 0.16, cy - r * 0.01, cx + r * 0.44, cy + r * 0.09,
                       fill="#fff0b8", width=2)
 
-        # Status overlay: live, not a static image.
+        # Status overlay: clean, top-aligned and non-blocking.
         if self.muted:
-            stat = "ЗВУК ВЫКЛ"
+            stat = "МИК ВЫКЛ"
             sc = C_MUTED
         elif self.speaking:
             stat = "ГОВОРИТ"
@@ -1640,12 +1644,10 @@ class JarvisUI:
                 "ONLINE": "ОНЛАЙН",
                 "LOCKED": "ЗАБЛОКИРОВАН",
             }.get(self.status_text, self.status_text)
-            sc = C_GREEN if self._jarvis_state == "LISTENING" else C_ACC2
+            sc = C_GREEN if self._jarvis_state == "LISTENING" else "#00bfe8"
 
-        c.create_text(cx, 86, text=SYSTEM_NAME, fill=hot,
-                      font=("Courier", 18, "bold"))
-        c.create_text(cx, 112, text=f"{MODEL_BADGE}  |  {stat}",
-                      fill=sc, font=("Courier", 10, "bold"))
+        c.create_text(cx, 82, text=f"{SYSTEM_NAME} | {stat}", fill=sc,
+                      font=("Courier", 16, "bold"))
         c.create_text(W - 58, H - 70, text="ЖИВОЙ HUD MK85", fill=C_SUBTLE,
                       font=("Courier", 8, "bold"), anchor="e")
 

@@ -25,12 +25,78 @@ REFERENCE_WORDS = [
     "he", "she", "it", "they", "him", "her",
 ]
 
+EXPLICIT_KWORK_PATTERNS = [
+    "[kwork_task]",
+    "kwork.ru",
+    "/kwork",
+    " kwork ",
+    "кворк",
+    "кворк.ру",
+    "создай отклик",
+    "создать отклик",
+    "create proposal",
+    "create freelance proposal",
+    "proposal task",
+    "freelance task",
+    "commercial task",
+    "job task",
+    "отклик на заказ",
+    "на бирже",
+    "на фрилансе",
+    "work order",
+]
+
+
+def has_explicit_kwork_trigger(text: str) -> bool:
+    """Kwork/proposal parsing must require an explicit trigger only."""
+    lower = (text or "").strip().lower()
+    if not lower:
+        return False
+    if any(marker in lower for marker in EXPLICIT_KWORK_PATTERNS):
+        return True
+    match = re.search(r"^(?:/)?(?:kwork|кворк)\b", lower)
+    if match:
+        return True
+    match = re.search(r"^(?:сделай|создай|создать|напиши)\s+(?:отклик|proposal|проект|заказ)\b", lower)
+    return bool(match)
+
 
 def detect_intent(text: str, context: list[dict] | None = None) -> dict[str, Any]:
+    """A strict intent classifier.
+
+    Rules (in priority order):
+    1. Kwork/proposal intent only when an explicit trigger is present (e.g. 'kwork.ru' or '[KWORK_TASK]').
+    2. System intent when system-related keywords are present (audit, vault, безопасность, main.py, код, диагностика, Сэр, Jarvis, etc.).
+    3. Fall back to the existing pattern-based intents defined in INTENT_PATTERNS.
+    4. If the text is a reference to a previous user turn, return 'reference'.
+    5. Otherwise return 'none'.
+    """
     lower = text.lower().strip()
     if not lower:
         return {"intent": "none", "entities": {}, "confidence": 0.0}
 
+    # Explicit Kwork / commercial task triggers (must be explicit)
+    if has_explicit_kwork_trigger(lower):
+        return {"intent": "kwork", "entities": {}, "confidence": 0.95}
+
+    # System keywords that should route to the Central Brain by default
+    SYSTEM_KEYWORDS = [
+        "аудит",
+        "инспекция",
+        "vault",
+        "безопасность",
+        "main.py",
+        "код",
+        "диагностика",
+        "сэр",
+        "sir",
+        "jarvis",
+        "джарвис",
+    ]
+    if any(kw in lower for kw in SYSTEM_KEYWORDS):
+        return {"intent": "system", "entities": {}, "confidence": 0.95}
+
+    # Fallback to existing pattern-based intents
     for intent, patterns in INTENT_PATTERNS.items():
         for pattern in patterns:
             if re.search(pattern, lower):
@@ -40,6 +106,7 @@ def detect_intent(text: str, context: list[dict] | None = None) -> dict[str, Any
                     "confidence": 0.85,
                 }
 
+    # Reference resolution using context (unchanged behavior)
     if context:
         previous_user = next(
             (

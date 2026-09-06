@@ -51,6 +51,7 @@ aiohttp>=3.9.0
 # Дополнительно
 paho-mqtt>=1.6.0
 playwright
+selenium>=4.0.0
 qrcode[pil]
 pytest>=7.0
 python-dotenv>=1.0.0
