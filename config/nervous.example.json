@@ -1,0 +1,43 @@
+{
+  "_doc": "Copy to config/nervous.json. Values are deep-merged over built-in defaults. Keys starting with _ are ignored.",
+  "cooldown_s": 300,
+  "sensors": {
+    "hardware": {
+      "enabled": true,
+      "interval_s": 10,
+      "thresholds": {
+        "ram_warn": 85, "ram_critical": 95,
+        "cpu_warn": 90, "cpu_sustained_polls": 3,
+        "disk_free_warn": 10, "disk_free_critical": 5,
+        "battery_warn": 20, "battery_critical": 10
+      }
+    },
+    "clipboard": {"enabled": true, "interval_s": 1.5},
+    "night_owl": {"enabled": true, "interval_s": 60},
+    "focus_session": {"enabled": true, "interval_s": 60, "break_after_min": 120},
+    "server": {
+      "enabled": false,
+      "interval_s": 30,
+      "targets": [
+        {
+          "name": "local-api", "type": "http",
+          "url": "http://127.0.0.1:8080/health",
+          "timeout_s": 5, "slow_ms": 2000,
+          "tps_url": ""
+        },
+        {"name": "minecraft", "type": "tcp", "host": "127.0.0.1", "port": 25565, "timeout_s": 3}
+      ]
+    }
+  },
+  "sinks": {
+    "console": {"enabled": true},
+    "jsonl": {"enabled": true, "path": ""},
+    "tts": {"enabled": true},
+    "telegram": {
+      "enabled": false,
+      "token": "",
+      "chat_id": "",
+      "min_severity": "CRITICAL"
+    }
+  }
+}
